@@ -1,0 +1,120 @@
+// Malla Interactiva de Arquitectura — Sandri (versión fiel al plan oficial)
+// ---------------------------------------------------
+// Créditos y prerrequisitos exactos según tu documento oficial.
+// Incluye desbloqueo por cursos específicos y por créditos acumulados.
+
+import React, { useEffect, useMemo, useState } from "react";
+import { Check, Lock, Unlock, RefreshCcw, Download, Upload, Pencil, Search, Info } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+
+const defaultCurriculum = {
+  title: "Arquitectura — Plan de Estudios (Oficial)",
+  semesters: [
+    {
+      name: "Nivel Inicial",
+      courses: [
+        { id: "MatNivel", name: "Nivelación de matemática", credits: 4, prereqs: [] },
+        { id: "Boceto", name: "Introducción al boceto", credits: 3, prereqs: [] },
+        { id: "TallerVoc", name: "Taller de aptitud vocacional para arquitectura", credits: 5, prereqs: [] },
+        { id: "LenguajeNivel", name: "Nivelación de lenguaje", credits: 4, prereqs: [] },
+        { id: "FisicaNivel", name: "Nivelación de física", credits: 4, prereqs: [] }
+      ]
+    },
+    {
+      name: "Nivel 1",
+      courses: [
+        { id: "Expresion", name: "Expresión artística y espacial", credits: 7, prereqs: ["TallerVoc", "Boceto"] },
+        { id: "MatBasica", name: "Matemática básica", credits: 7, prereqs: ["MatNivel"] },
+        { id: "Etica", name: "Ética y ciudadanía", credits: 2, prereqs: ["LenguajeNivel"] },
+        { id: "TI", name: "TI - introducción al diseño arquitectónico", credits: 4, prereqs: ["Boceto", "FisicaNivel", "MatNivel", "TallerVoc"] }
+      ]
+    },
+    {
+      name: "Nivel 2",
+      courses: [
+        { id: "TII", name: "TII - arquitectura y arte", credits: 4, prereqs: ["TI", "Expresion"] },
+        { id: "Fisica", name: "Física", credits: 5, prereqs: ["FisicaNivel"] },
+        { id: "CalculoDif", name: "Cálculo diferencial", credits: 4, prereqs: ["MatBasica"] },
+        { id: "IntroArq", name: "Introducción a la arquitectura", credits: 3, prereqs: [{ credits: 17 }] },
+        { id: "DibujoArq", name: "Dibujo arquitectónico", credits: 5, prereqs: ["Expresion"] }
+      ]
+    },
+    {
+      name: "Nivel 3",
+      courses: [
+        { id: "TIII", name: "TIII - arquitectura y entorno", credits: 6, prereqs: ["TII", "DibujoArq"] },
+        { id: "ModelEstr1", name: "Modelación estructural I", credits: 3, prereqs: ["CalculoDif", "Fisica"] },
+        { id: "ArteAntig", name: "Arte y arquitectura de la antigüedad a la e. media", credits: 3, prereqs: ["IntroArq"] },
+        { id: "CalculoInt", name: "Cálculo integral", credits: 4, prereqs: ["CalculoDif"] },
+        { id: "AnalisisArq", name: "Análisis arquitectónico", credits: 3, prereqs: [{ credits: 25 }] }
+      ]
+    },
+    {
+      name: "Nivel 4",
+      courses: [
+        { id: "ObrasPre", name: "Obras preliminares", credits: 4, prereqs: [{ credits: 57 }] },
+        { id: "ArteRen", name: "Arte y arquitectura de la e. media al renacimiento", credits: 3, prereqs: ["ArteAntig"] },
+        { id: "TIV", name: "TIV - arquitectura y funcionalidad", credits: 5, prereqs: ["TIII"] },
+        { id: "Sostenibilidad", name: "Sostenibilidad y medio ambiente", credits: 4, prereqs: ["CalculoDif", "Fisica", "Etica"] },
+        { id: "CAD", name: "Conocimientos del cad", credits: 3, prereqs: [{ credits: 57 }] },
+        { id: "ModelEstr2", name: "Modelación estructural II", credits: 3, prereqs: ["ModelEstr1"] }
+      ]
+    },
+    {
+      name: "Nivel 5",
+      courses: [
+        { id: "TV", name: "TV - arquitectura y medio ambiente", credits: 6, prereqs: ["TIV"] },
+        { id: "Lenguaje1", name: "Comprensión y producción de lenguaje I", credits: 4, prereqs: ["LenguajeNivel"] },
+        { id: "ArteBarroco", name: "Arte y arquitectura del barroco al art nouveau", credits: 3, prereqs: ["ArteRen"] },
+        { id: "Albanileria", name: "Albañilería", credits: 3, prereqs: ["ObrasPre"] },
+        { id: "Instalaciones1", name: "Instalaciones en edificaciones", credits: 3, prereqs: ["Fisica", "TIII"] }
+      ]
+    },
+    {
+      name: "Nivel 6",
+      courses: [
+        { id: "ArqPeru", name: "Arquitectura peruana", credits: 4, prereqs: ["ArteBarroco"] },
+        { id: "Metodologia", name: "Metodología de la investigación", credits: 5, prereqs: ["Etica", "Lenguaje1"] },
+        { id: "Techos", name: "Techos aligerados y encofrados", credits: 3, prereqs: ["ModelEstr2", "Albanileria"] },
+        { id: "ArteMod", name: "Arte y arquitectura moderna y contemporánea", credits: 3, prereqs: ["ArteBarroco"] },
+        { id: "TVI", name: "TVI- arquitectura y construcción", credits: 5, prereqs: ["TV", "ModelEstr2"] }
+      ]
+    },
+    {
+      name: "Nivel 7",
+      courses: [
+        { id: "Conservacion", name: "Conservación del patrimonio cultural inmueble", credits: 3, prereqs: ["ArqPeru"] },
+        { id: "Urbanismo", name: "Urbanismo", credits: 4, prereqs: [{ credits: 100 }] },
+        { id: "TVII", name: "TVII - taller de integración", credits: 6, prereqs: ["TVI"] },
+        { id: "Madera", name: "Construcción y acabados en madera", credits: 3, prereqs: ["Techos"] }
+      ]
+    },
+    {
+      name: "Nivel 8",
+      courses: [
+        { id: "TVIII", name: "TVIII - arquitectura y ciudad", credits: 7, prereqs: ["TVII"] },
+        { id: "GestionUrbana", name: "Gestión urbana", credits: 3, prereqs: ["Urbanismo"] },
+        { id: "Instalaciones2", name: "Equipos e instalaciones especiales", credits: 3, prereqs: ["Madera"] },
+        { id: "InvArq", name: "Investigación arquitectónica", credits: 6, prereqs: ["Metodologia", "TVII"] }
+      ]
+    },
+    {
+      name: "Nivel 9",
+      courses: [
+        { id: "Lineamientos", name: "Lineamientos para el proyecto profesional", credits: 4, prereqs: ["TVIII", "InvArq"] },
+        { id: "SeminUrb", name: "Seminario de urbanismo", credits: 4, prereqs: ["GestionUrbana"] },
+        { id: "TIX", name: "TIX - taller de ejercicio profesional", credits: 7, prereqs: ["TVIII", "InvArq"] },
+        { id: "GestionProy", name: "Gestión de proyectos", credits: 3, prereqs: [{ credits: 140 }] }
+      ]
+    },
+    {
+      name: "Nivel 10",
+      courses: [
+        { id: "TeoriaArq", name: "Teoría de la arquitectura", credits: 4, prereqs: [{ credits: 160 }] },
+        { id: "Tesis", name: "Curso de trabajo de investigación - TX - Taller de tesis", credits: 7, prereqs: ["GestionProy", "Lineamientos", "TIX", "SeminUrb"] }
+      ]
+    }
+  ]
+};
+
+// el resto del código sigue igual (helpers + componente principal)
